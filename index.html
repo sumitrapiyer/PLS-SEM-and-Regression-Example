@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two Researcher Journeys: Regression & PLS-SEM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16213A; --paper:#F2F3EE; --card:#FFFFFF;
+    --teal:#3E6E68; --teal-soft:#DEE9E6;
+    --rose:#B5778A; --rose-soft:#F5E5EA;
+    --gold:#D79A2C; --gold-soft:#FBF0DA;
+    --plum:#7C6A9C; --plum-soft:#EAE4F0;
+    --green:#5C7A4A; --green-soft:#E6EDDD;
+    --red:#A8462F; --red-soft:#F6E3DC;
+    --blue:#3D6B96; --blue-soft:#E1EAF2;
+    --line:#D6DAD2; --muted:#6E7873;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); font-family:'Inter',sans-serif; color:var(--ink);
+    -webkit-font-smoothing:antialiased; display:flex; min-height:100vh;}
+  h1,h2,h3{font-family:'Fraunces',serif; font-weight:600; margin:0;}
+  code,.mono{font-family:'IBM Plex Mono',monospace;}
+
+  nav.sidebar{width:268px; flex-shrink:0; background:var(--ink); color:#fff;
+    position:sticky; top:0; height:100vh; overflow-y:auto; padding:28px 18px;}
+  nav.sidebar .brand{font-family:'Fraunces',serif; font-weight:700; font-size:16px; margin-bottom:4px; line-height:1.3;}
+  nav.sidebar .brand-sub{font-size:11px; color:#9AA6B8; margin-bottom:22px; letter-spacing:.05em;}
+  nav.sidebar p.group-label{font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase;
+    letter-spacing:.15em; color:#7E8CA3; margin:18px 0 8px;}
+  nav.sidebar a{display:block; color:#D7DDE8; text-decoration:none; font-size:12.5px;
+    padding:4px 0; line-height:1.4; border-left:2px solid transparent; padding-left:8px; transition:.15s;}
+  nav.sidebar a:hover{color:#fff; border-left-color:var(--gold);}
+
+  main{flex:1; padding:44px 5vw 80px; max-width:980px; margin:0 auto;}
+  header.intro{border-bottom:2px solid var(--ink); padding-bottom:18px; margin-bottom:20px;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--teal); margin:0 0 8px;}
+  header.intro h1{font-size:29px; line-height:1.2; margin-bottom:10px;}
+  header.intro p{font-size:14.5px; color:var(--muted); line-height:1.65; max-width:780px;}
+
+  .disclaimer{background:var(--gold-soft); border:1.5px solid var(--gold); border-radius:6px;
+    padding:14px 18px; margin-bottom:28px; font-size:13.5px; line-height:1.6;}
+  .disclaimer strong{color:#8a6213;}
+
+  .case-divider{
+    text-align:center; margin:50px 0 30px; position:relative;
+  }
+  .case-divider span{
+    background:var(--paper); padding:0 18px; font-family:'Fraunces',serif; font-weight:700;
+    font-size:24px; color:var(--ink); position:relative; z-index:1;
+  }
+  .case-divider::before{
+    content:""; position:absolute; top:50%; left:0; right:0; height:2px; background:var(--ink);
+  }
+
+  section.block{background:var(--card); border:1px solid var(--line); border-radius:6px;
+    padding:22px 26px 26px; margin-bottom:24px;}
+  section.block.accent-teal{border-left:5px solid var(--teal);}
+  section.block.accent-rose{border-left:5px solid var(--rose);}
+  section.block.accent-gold{border-left:5px solid var(--gold);}
+  section.block.accent-plum{border-left:5px solid var(--plum);}
+  section.block.accent-green{border-left:5px solid var(--green);}
+  section.block.accent-blue{border-left:5px solid var(--blue);}
+  section.block.accent-red{border-left:5px solid var(--red);}
+
+  section.block h2{font-size:20px; margin-bottom:6px;}
+  section.block > p.lead{color:var(--muted); font-size:14px; margin:0 0 16px; line-height:1.6;}
+  section.block h3{font-size:15px; margin:18px 0 8px; color:var(--ink);}
+  section.block h4{font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase;
+    letter-spacing:.1em; color:var(--muted); margin:14px 0 6px;}
+  section.block p, section.block li{font-size:13.5px; line-height:1.65;}
+  section.block ol, section.block ul{margin:4px 0; padding-left:20px;}
+  section.block ol li, section.block ul li{margin-bottom:4px;}
+
+  .tag{display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:10px;
+    text-transform:uppercase; letter-spacing:.1em; font-weight:600; padding:3px 9px; border-radius:3px; margin-bottom:10px;}
+  .accent-teal .tag{background:var(--teal-soft); color:var(--teal);}
+  .accent-rose .tag{background:var(--rose-soft); color:#8a4f63;}
+  .accent-gold .tag{background:var(--gold-soft); color:#8a6213;}
+  .accent-plum .tag{background:var(--plum-soft); color:#5b4c7a;}
+  .accent-green .tag{background:var(--green-soft); color:#4a6238;}
+  .accent-blue .tag{background:var(--blue-soft); color:var(--blue);}
+  .accent-red .tag{background:var(--red-soft); color:var(--red);}
+
+  .callout{background:var(--paper); border:1px dashed var(--line); border-radius:5px;
+    padding:12px 14px; margin:10px 0; font-size:13px; line-height:1.6;}
+  .callout .ex-label{font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase;
+    letter-spacing:.1em; color:var(--teal); display:block; margin-bottom:4px;}
+
+  .defend{background:var(--teal-soft); border:1.5px solid var(--teal); border-radius:6px;
+    padding:12px 14px; margin:10px 0; font-size:13px; line-height:1.6;}
+  .defend .ex-label{font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase;
+    letter-spacing:.1em; color:var(--teal); display:block; margin-bottom:4px; font-weight:700;}
+
+  .whywhy{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:10px 0;}
+  @media (max-width:680px){.whywhy{grid-template-columns:1fr;}}
+  .whywhy .why-card{border-radius:6px; padding:12px 14px; font-size:13px; line-height:1.6;}
+  .whywhy .why{background:var(--green-soft); border:1.5px solid var(--green);}
+  .whywhy .whynot{background:var(--red-soft); border:1.5px solid var(--red);}
+  .whywhy h4{margin:0 0 6px; font-family:'Inter',sans-serif; font-weight:600; font-size:12.5px;
+    text-transform:none; letter-spacing:0;}
+  .why h4{color:var(--green);} .whynot h4{color:var(--red);}
+
+  .table-wrap{overflow-x:auto; margin:12px 0;}
+  table{width:100%; border-collapse:collapse; font-size:12px; background:var(--card); border:1px solid var(--line);}
+  th, td{border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top;}
+  th{background:var(--ink); color:#fff; font-family:'IBM Plex Mono',monospace; font-size:10px;
+    text-transform:uppercase; letter-spacing:.06em;}
+  tr:nth-child(even) td{background:#F7F8F5;}
+
+  .formula-box{
+    background:var(--ink); color:#EFF3F1; font-family:'IBM Plex Mono',monospace;
+    font-size:13px; padding:14px 18px; border-radius:6px; margin:12px 0; line-height:1.8;
+  }
+  .formula-box .fterm{color:var(--gold-soft); font-weight:600;}
+
+  .component-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:12px 0;}
+  @media (max-width:680px){.component-grid{grid-template-columns:1fr;}}
+  .component-card{background:var(--card); border:1.5px solid var(--plum); border-radius:6px; padding:11px 13px;}
+  .component-card h4{margin:0 0 5px; font-family:'Inter',sans-serif; font-weight:600;
+    font-size:12.5px; text-transform:none; letter-spacing:0; color:var(--plum);}
+  .component-card p{font-size:12px; margin:0; line-height:1.55;}
+
+  /* roadmap stepper */
+  .roadmap{display:flex; flex-direction:column; gap:0; margin:18px 0 6px;}
+  .roadmap-step{display:grid; grid-template-columns:42px 1fr; gap:12px; padding:8px 0;}
+  .roadmap-step .rs-num{width:34px; height:34px; border-radius:50%; color:#fff;
+    display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',monospace;
+    font-weight:700; font-size:12px; position:relative;}
+  .roadmap-step .rs-content h4{margin:0 0 2px; font-size:13px; font-weight:600; text-transform:none; letter-spacing:0; color:var(--ink);}
+  .roadmap-step .rs-content p{margin:0; font-size:11.5px; color:var(--muted); line-height:1.5;}
+
+  /* PLS-SEM model diagram */
+  .pls-diagram{
+    display:flex; flex-direction:column; align-items:center; gap:18px; margin:16px 0;
+    padding:20px; background:var(--paper); border:1px solid var(--line); border-radius:8px;
+  }
+  .pls-row{display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap;}
+  .pls-indicator{
+    background:var(--card); border:1px solid var(--line); border-radius:4px; padding:5px 9px;
+    font-size:10.5px; color:var(--muted);
+  }
+  .pls-construct{
+    border-radius:50%; width:120px; height:120px; display:flex; align-items:center; justify-content:center;
+    text-align:center; font-size:12px; font-weight:600; padding:10px; line-height:1.3;
+  }
+  .pls-construct.exo{background:var(--teal-soft); border:2px solid var(--teal); color:var(--teal);}
+  .pls-construct.med{background:var(--gold-soft); border:2px solid var(--gold); color:#8a6213;}
+  .pls-construct.endo{background:var(--blue-soft); border:2px solid var(--blue); color:var(--blue);}
+  .pls-arrow-down{font-size:20px; color:var(--muted);}
+  .pls-path-arrow{font-size:22px; color:var(--ink); font-weight:700;}
+  .pls-label{font-size:10px; font-family:'IBM Plex Mono',monospace; color:var(--muted); text-align:center;}
+
+  /* case thread */
+  .case-thread{display:flex; flex-direction:column; gap:0; margin:14px 0;}
+  .case-thread-step{display:grid; grid-template-columns:140px 1fr; gap:12px; padding:9px 0; border-bottom:1px dashed var(--line);}
+  .case-thread-step:last-child{border-bottom:none;}
+  .case-thread-step .ct-label{font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase;
+    letter-spacing:.08em; color:var(--muted); padding-top:2px;}
+  .case-thread-step .ct-content{font-size:13px; line-height:1.65;}
+  @media (max-width:600px){.case-thread-step{grid-template-columns:1fr;} .case-thread-step .ct-label{padding-bottom:2px;}}
+
+  .worked-calc{
+    background:#0F1A2E; color:#D7E3DC; font-family:'IBM Plex Mono',monospace; font-size:12.5px;
+    padding:14px 18px; border-radius:6px; margin:12px 0; line-height:1.9; overflow-x:auto;
+  }
+  .worked-calc .wc-step{color:#9AA6B8; font-size:11px; text-transform:uppercase; letter-spacing:.08em; margin-top:8px; display:block;}
+  .worked-calc .wc-step:first-child{margin-top:0;}
+  .worked-calc .wc-result{color:var(--gold-soft); font-weight:700;}
+
+  footer.refs{border-top:2px solid var(--ink); padding-top:16px; margin-top:30px;
+    font-size:12px; color:var(--muted); line-height:1.7;}
+  footer.refs h3{font-size:13px; color:var(--ink); margin-bottom:8px;
+    font-family:'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.1em;}
+
+  @media print{
+    nav.sidebar{display:none;} body{display:block;}
+    main{max-width:none; padding:10px 18px;} section.block{break-inside:avoid;}
+  }
+  @media (max-width:880px){
+    body{display:block;}
+    nav.sidebar{position:static; width:100%; height:auto; display:flex; flex-wrap:wrap; gap:4px 14px; padding:16px 20px;}
+    nav.sidebar .brand-sub, nav.sidebar p.group-label{display:none;}
+    nav.sidebar .brand{width:100%;}
+    main{padding:28px 5vw 60px;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="brand">Two Researcher Journeys</div>
+  <div class="brand-sub">Regression & PLS-SEM, Taught From Scratch</div>
+
+  <p class="group-label">Foundations First</p>
+  <a href="#stats-foundations">0.1 How statistical tests work</a>
+  <a href="#regression-math">0.2 The math behind regression</a>
+
+  <p class="group-label">Case 1 — Regression</p>
+  <a href="#case1-problem">1.1 Problem statement</a>
+  <a href="#case1-rq">1.2 RQ & hypotheses</a>
+  <a href="#case1-constructs">1.3 Constructs & variables</a>
+  <a href="#case1-design">1.4 Design & philosophy</a>
+  <a href="#case1-sample">1.5 Sampling & size</a>
+  <a href="#case1-instrument">1.6 Instrument</a>
+  <a href="#regression-explained">1.7 Regression, explained component by component</a>
+  <a href="#case1-results">1.8 Running & interpreting the regression</a>
+  <a href="#case1-connect">1.9 Connecting back to the RQ</a>
+
+  <p class="group-label">Case 2 — PLS-SEM</p>
+  <a href="#case2-problem">2.1 Problem statement</a>
+  <a href="#case2-rq">2.2 RQ & hypotheses</a>
+  <a href="#case2-model">2.3 Conceptual model</a>
+  <a href="#case2-design">2.4 Design & philosophy</a>
+  <a href="#case2-sample">2.5 Sampling & size</a>
+  <a href="#case2-instrument">2.6 Instrument</a>
+  <a href="#plssem-explained">2.7 PLS-SEM, explained component by component</a>
+  <a href="#plssem-math">2.7b The math behind PLS-SEM</a>
+  <a href="#case2-measurement">2.8 Measurement model results</a>
+  <a href="#case2-structural">2.9 Structural model results</a>
+  <a href="#case2-connect">2.10 Connecting back to the RQ</a>
+
+  <p class="group-label">Wrap-Up</p>
+  <a href="#comparison">Regression vs. PLS-SEM, side by side</a>
+  <a href="#references">References</a>
+</nav>
+
+<main>
+
+  <header class="intro">
+    <p class="eyebrow">Quantitative Analysis — Taught From Scratch</p>
+    <h1>Two Researcher Journeys: Regression & PLS-SEM</h1>
+    <p>
+      This module assumes you know nothing about regression or PLS-SEM yet. It walks through two
+      complete, separate research journeys — one built around multiple regression, one built around
+      PLS-SEM — starting from a problem statement and ending with interpreted results connected back to
+      the research question. Every stage is defended: not just "what" was chosen, but "why this and not
+      something else." Drawn from Creswell, Leedy & Ormrod, and Hair, Hult, Ringle & Sarstedt's primer on
+      PLS-SEM — paraphrased and adapted, not reproduced.
+    </p>
+  </header>
+
+  <div class="disclaimer">
+    <strong>Disclaimer:</strong> Both cases are <strong>illustrative teaching examples</strong> with
+    invented data patterns, used only to demonstrate how the technique works and how results would be
+    interpreted. Sample sizes, coefficients, and thresholds follow conventional methodological guidance,
+    not a real dataset. Adapt the logic, not the specific numbers, to your own study.
+  </div>
+
+  <!-- ============ 0.1 STATS FOUNDATIONS ============ -->
+  <section class="block accent-plum" id="stats-foundations">
+    <span class="tag">0.1 — Foundations</span>
+    <h2>How Statistical Tests Work, in Plain Language</h2>
+    <p class="lead">Before regression or PLS-SEM make sense, it helps to understand what any
+    statistical test is actually doing underneath. Every test in this module — t-test, ANOVA, ANCOVA,
+    regression's t-tests, PLS-SEM's bootstrapped tests — shares the same underlying logic.</p>
+
+    <h3>The core logic: comparing signal to noise</h3>
+    <p>Almost every statistical test computes some version of the same ratio:</p>
+    <div class="formula-box">
+      test statistic = <span class="fterm">signal</span> (the effect or difference we observed) ÷
+      <span class="fterm">noise</span> (how much we'd expect things to bounce around just by chance)
+    </div>
+    <p>If the signal is large relative to the noise, the test statistic is large, and the result is
+    "statistically significant" — unlikely to be explained by chance alone. If the signal is small
+    relative to the noise (a weak effect, or a lot of natural variability), the test statistic is small,
+    and we can't confidently distinguish the effect from random sampling fluctuation.</p>
+
+    <h3>The p-value, demystified</h3>
+    <p>The p-value answers one specific question: <em>"If there were truly no effect in the population
+    (H₀ is true), how likely would it be to see a sample result this extreme, just by random chance?"</em></p>
+    <ul>
+      <li>A small p-value (e.g., p = .01) means: "if H₀ were true, a result this extreme would happen only
+      about 1% of the time by chance" — so we treat the data as evidence against H₀.</li>
+      <li>p &lt; .05 is the conventional cutoff for "statistically significant," meaning we'd accept up to
+      a 5% chance of wrongly rejecting a true H₀ (a <strong>Type I error</strong>).</li>
+      <li>The p-value does <strong>not</strong> tell you the probability that H₀ is true, the probability
+      your finding is "real," or how big/important the effect is — those require effect sizes (Cohen's d,
+      R², β) and confidence intervals, used alongside the p-value, never instead of it.</li>
+    </ul>
+
+    <h3>t-test: comparing two means</h3>
+    <p>A t-test asks: is the difference between two group means large relative to the variability within
+    each group?</p>
+    <div class="formula-box">
+      t = (<span class="fterm">Mean₁ − Mean₂</span>) ÷ <span class="fterm">standard error of the
+      difference</span>
+    </div>
+    <p>The numerator is the "signal" (how far apart the two group averages are). The denominator is the
+    "noise" — it gets smaller (making t bigger, more significant) as sample size increases or as
+    within-group variability decreases. This is why larger samples can detect smaller true differences:
+    they shrink the noise term.</p>
+
+    <h3>ANOVA: comparing three or more means at once</h3>
+    <p>ANOVA (Analysis of Variance) extends the same signal-to-noise logic to 3+ groups, using an
+    F-statistic:</p>
+    <div class="formula-box">
+      F = <span class="fterm">variance BETWEEN group means</span> ÷ <span class="fterm">variance WITHIN
+      groups</span>
+    </div>
+    <p>If the groups' means are spread far apart relative to how much individuals vary within each group,
+    F is large and significant — at least one group differs from the others. ANOVA itself doesn't say
+    <em>which</em> groups differ; that requires a follow-up post-hoc test (e.g., Tukey's HSD), which
+    compares each pair of groups while controlling the overall error rate across all those comparisons.</p>
+    <div class="defend">
+      <span class="ex-label">Why not just run several t-tests instead of one ANOVA</span>
+      Running a t-test for every pair of groups inflates the overall chance of a false positive (each
+      individual test carries its own 5% error risk, and these risks compound across multiple tests).
+      ANOVA tests all groups in one step at a controlled overall error rate, and only then moves to
+      pairwise post-hoc comparisons if the overall test is significant.
+    </div>
+
+    <h3>ANCOVA: ANOVA plus a statistical control</h3>
+    <p>ANCOVA (Analysis of Covariance) runs the same logic as ANOVA, but first statistically removes the
+    portion of the outcome's variance explained by a covariate (e.g., prior GPA) before comparing group
+    means. This is useful in quasi-experimental designs where groups weren't randomly assigned and might
+    differ on an important variable before the study even began — ANCOVA adjusts each group's mean to
+    what it would be if all groups had started with the same average covariate value.</p>
+
+    <h3>How this connects forward</h3>
+    <p>Regression's per-predictor t-tests (Stage 1.7) and PLS-SEM's bootstrapped path significance tests
+    (Stage 2.7) are both, at their core, the same signal-to-noise logic applied to a coefficient instead of
+    a mean difference: "is this coefficient large relative to its own uncertainty (standard error)?"</p>
+  </section>
+
+  <!-- ============ 0.2 REGRESSION MATH ============ -->
+  <section class="block accent-plum" id="regression-math">
+    <span class="tag">0.2 — Foundations</span>
+    <h2>The Math Behind Regression, in Simple Steps</h2>
+    <p class="lead">A tiny worked-by-hand example with invented numbers for just 6 students, to show
+    where regression coefficients actually come from — before Case 1 applies the full version.</p>
+
+    <h3>Step 1: Start with data points</h3>
+    <p>Imagine just one predictor for a moment — Trust score — predicting Engagement score, for 6
+    students:</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Student</th><th>Trust (X)</th><th>Engagement (Y)</th></tr>
+        <tr><td>1</td><td>2</td><td>3</td></tr>
+        <tr><td>2</td><td>3</td><td>4</td></tr>
+        <tr><td>3</td><td>3</td><td>5</td></tr>
+        <tr><td>4</td><td>4</td><td>5</td></tr>
+        <tr><td>5</td><td>5</td><td>6</td></tr>
+        <tr><td>6</td><td>5</td><td>7</td></tr>
+      </table>
+    </div>
+
+    <h3>Step 2: Find the "best-fitting line"</h3>
+    <p>We want a line, Ŷ = b₀ + b₁X, that predicts Y from X as accurately as possible. "Best" is defined
+    as minimizing the sum of squared residuals — the squared vertical distance between each actual point
+    and the line.</p>
+    <div class="formula-box">
+      residual for student i = <span class="fterm">Yᵢ (actual)</span> − <span class="fterm">Ŷᵢ
+      (predicted by the line)</span><br><br>
+      Ordinary Least Squares chooses b₀ and b₁ to minimize: Σ(residualᵢ)²
+    </div>
+    <p>The formula that achieves this minimum (derived using calculus, which we don't need to redo by
+    hand) is:</p>
+    <div class="formula-box">
+      b₁ = Σ[(Xᵢ − X̄)(Yᵢ − Ȳ)] ÷ Σ[(Xᵢ − X̄)²] &nbsp;&nbsp;&nbsp; b₀ = Ȳ − b₁X̄
+    </div>
+
+    <h3>Step 3: Work it through with our 6 students</h3>
+    <div class="worked-calc">
+<span class="wc-step">Means</span>
+X̄ (mean Trust) = (2+3+3+4+5+5) / 6 = 22/6 = <span class="wc-result">3.67</span>
+Ȳ (mean Engagement) = (3+4+5+5+6+7) / 6 = 30/6 = <span class="wc-result">5.00</span>
+
+<span class="wc-step">Deviations and products, student by student</span>
+Student 1: (2−3.67)=−1.67, (3−5.00)=−2.00 → product = 3.33 | (Xdev)² = 2.79
+Student 2: (3−3.67)=−0.67, (4−5.00)=−1.00 → product = 0.67 | (Xdev)² = 0.44
+Student 3: (3−3.67)=−0.67, (5−5.00)= 0.00 → product = 0.00 | (Xdev)² = 0.44
+Student 4: (4−3.67)= 0.33, (5−5.00)= 0.00 → product = 0.00 | (Xdev)² = 0.11
+Student 5: (5−3.67)= 1.33, (6−5.00)= 1.00 → product = 1.33 | (Xdev)² = 1.77
+Student 6: (5−3.67)= 1.33, (7−5.00)= 2.00 → product = 2.67 | (Xdev)² = 1.77
+
+<span class="wc-step">Sum the columns</span>
+Σ(products) = 3.33+0.67+0.00+0.00+1.33+2.67 = <span class="wc-result">8.00</span>
+Σ(Xdev²)    = 2.79+0.44+0.44+0.11+1.77+1.77 = <span class="wc-result">7.33</span>
+
+<span class="wc-step">Plug into the formulas</span>
+b₁ = 8.00 / 7.33 = <span class="wc-result">1.09</span>
+b₀ = 5.00 − (1.09 × 3.67) = 5.00 − 4.00 = <span class="wc-result">1.00</span>
+
+<span class="wc-step">Resulting equation</span>
+Engagement = <span class="wc-result">1.00 + 1.09 × Trust</span>
+            </div>
+
+    <h3>Step 4: What this tells us</h3>
+    <p>b₁ = 1.09 means: for every 1-point increase in Trust, Engagement is predicted to increase by about
+    1.09 points. b₀ = 1.00 means: a student with a Trust score of zero would be predicted to have an
+    Engagement score of about 1.00 (often not practically meaningful, just the line's anchor point).</p>
+
+    <h3>Step 5: How R² is computed from the same residuals</h3>
+    <div class="formula-box">
+      R² = 1 − (<span class="fterm">Sum of Squared Residuals from the line</span> ÷
+      <span class="fterm">Total Sum of Squares</span> [variance around the plain mean of Y, ignoring X])
+    </div>
+    <p>In plain words: R² compares "how wrong are our predictions using the regression line" to "how
+    wrong would we be if we just guessed the average Engagement for everyone, ignoring Trust entirely."
+    If the line's errors are much smaller than that naive baseline, R² is close to 1 (the predictor
+    explains a lot). If the line barely improves on just guessing the mean, R² is close to 0.</p>
+
+    <h3>Step 6: From one predictor to many (multiple regression)</h3>
+    <p>With multiple predictors (as in Case 1: Autonomy, Trust, Prior Tech Experience, GPA), the same
+    least-squares logic applies, but now in multi-dimensional space — instead of fitting a 2D line, OLS
+    fits a flat plane (or hyperplane, with more predictors) that minimizes the sum of squared residuals
+    across all predictors simultaneously. The formulas become matrix algebra rather than the simple
+    formulas above, but the goal is identical: find the coefficients that make total squared prediction
+    error as small as possible, while each coefficient now represents that predictor's unique contribution
+    <em>after accounting for its overlap with the other predictors</em> in the model.</p>
+
+    <div class="defend">
+      <span class="ex-label">Why this matters even if software does the calculation</span>
+      Knowing that a coefficient is "the contribution of X after removing what X shares with the other
+      predictors" explains why adding or removing a predictor can change another predictor's coefficient —
+      a common source of confusion when first reading regression output. It's not a software quirk; it's
+      the definition of what a partial regression coefficient means.
+    </div>
+  </section>
+
+  <div class="case-divider"><span>CASE 1 — MULTIPLE REGRESSION</span></div>
+
+  <!-- 1.1 PROBLEM -->
+
+  <section class="block accent-teal" id="case1-problem">
+    <span class="tag">1.1 — Problem Statement</span>
+    <h2>Why Do Some Students Engage More With an AI Tutor Than Others?</h2>
+    <p>A university has deployed an agentic AI tutor across its first-year courses. Six months in,
+    usage data shows wide variation: some students log in daily and use it extensively; others rarely
+    touch it. Faculty want to know which student characteristics and system factors actually explain this
+    variation, so they can target support where it's needed instead of guessing.</p>
+    <div class="defend">
+      <span class="ex-label">Why this is a regression problem</span>
+      The question asks "what explains/predicts variation in an outcome" using several candidate
+      predictors at once, on a sample large enough to test it statistically. This is precisely the
+      situation multiple regression is built for: one continuous outcome, several predictors, asking how
+      much each contributes once the others are accounted for.
+    </div>
+  </section>
+
+  <!-- 1.2 RQ & HYPOTHESES -->
+  <section class="block accent-teal" id="case1-rq">
+    <span class="tag">1.2 — Research Question & Hypotheses</span>
+    <h2>From Problem to Testable Hypotheses</h2>
+    <p><strong>RQ:</strong> To what extent do AI agent autonomy level, perceived trust, and prior
+    technology experience predict student engagement with an AI tutor?</p>
+
+    <div class="table-wrap">
+      <table>
+        <tr><th>Hypothesis</th><th>Statement</th></tr>
+        <tr><td>H₀ (overall)</td><td>None of AI agent autonomy level, perceived trust, or prior technology experience significantly predicts student engagement.</td></tr>
+        <tr><td>H₁</td><td>AI agent autonomy level significantly predicts student engagement.</td></tr>
+        <tr><td>H₂</td><td>Perceived trust significantly predicts student engagement.</td></tr>
+        <tr><td>H₃</td><td>Prior technology experience significantly predicts student engagement.</td></tr>
+      </table>
+    </div>
+    <div class="defend">
+      <span class="ex-label">Why three separate hypotheses, not one</span>
+      Multiple regression tests each predictor's unique contribution simultaneously, so it is standard
+      and clearer to state one hypothesis per predictor (plus an overall model hypothesis) rather than a
+      single vague hypothesis — this lets each one be reported and discussed on its own merits later.
+    </div>
+  </section>
+
+  <!-- 1.3 CONSTRUCTS -->
+  <section class="block accent-plum" id="case1-constructs">
+    <span class="tag">1.3 — Constructs & Variables</span>
+    <h2>Naming What We're Actually Measuring</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Role</th><th>Construct</th><th>Operationalization</th></tr>
+        <tr><td>Dependent variable (DV / outcome)</td><td>Student engagement</td><td>Composite score: 6-item self-report scale (1–5) averaged with weekly login frequency (standardized and combined).</td></tr>
+        <tr><td>Predictor 1 (IV)</td><td>AI agent autonomy level</td><td>System configuration value (1 = low autonomy, 2 = medium, 3 = high), recorded directly from platform settings — not self-reported.</td></tr>
+        <tr><td>Predictor 2 (IV)</td><td>Perceived trust</td><td>7-item Likert scale (1–5), averaged into a single trust score.</td></tr>
+        <tr><td>Predictor 3 (IV)</td><td>Prior technology experience</td><td>4-item self-report scale (1–5) on frequency/comfort with educational technology.</td></tr>
+        <tr><td>Control variable</td><td>Prior GPA</td><td>Institutional record, continuous.</td></tr>
+      </table>
+    </div>
+    <div class="defend">
+      <span class="ex-label">Why include a control variable</span>
+      Prior GPA might independently affect both how students use new tools and how engaged they generally
+      are — without controlling for it, an apparent trust→engagement relationship could really be
+      "academically stronger students are more trusting AND more engaged," a confound. Including GPA as a
+      control isolates the unique contribution of the three predictors of real interest.
+    </div>
+  </section>
+
+  <!-- 1.4 DESIGN -->
+  <section class="block accent-blue" id="case1-design">
+    <span class="tag">1.4 — Design & Philosophy</span>
+    <h2>Choosing the Design</h2>
+    <div class="whywhy">
+      <div class="why-card why">
+        <h4>Why a correlational/predictive design (not an experiment)</h4>
+        <p>Autonomy level, trust, and prior tech experience already exist naturally across students and
+        course sections — randomly assigning students to "low trust" is neither possible nor ethical.
+        A correlational design measures these variables as they occur and tests how they relate.</p>
+      </div>
+      <div class="why-card whynot">
+        <h4>What we give up by not experimenting</h4>
+        <p>Because nothing is manipulated, regression here can show <em>prediction and association</em>,
+        not definitive <em>causation</em>. A significant trust→engagement relationship doesn't prove trust
+        causes engagement — reverse causation (engaged students come to trust the system more) or a third
+        variable could also explain it. This will be flagged explicitly when interpreting results.</p>
+      </div>
+    </div>
+    <p><strong>Philosophy:</strong> Positivism, deductive — testing pre-specified hypotheses derived from
+    theory and prior literature, with numeric measurement and statistical inference.</p>
+  </section>
+
+  <!-- 1.5 SAMPLING -->
+  <section class="block accent-rose" id="case1-sample">
+    <span class="tag">1.5 — Sampling & Sample Size</span>
+    <h2>Who's in the Study, and How Many</h2>
+    <p><strong>Sampling technique:</strong> Stratified random sampling by course section, ensuring all
+    three autonomy-level conditions are represented in the sample.</p>
+    <div class="defend">
+      <span class="ex-label">Why stratified rather than simple random</span>
+      Since autonomy level varies by course section rather than randomly across the whole student body,
+      simple random sampling could accidentally under-represent one autonomy condition. Stratifying by
+      section guarantees all three conditions appear in adequate numbers.
+    </div>
+    <p><strong>Sample size:</strong> A-priori power analysis for multiple regression with 3 predictors
+    (plus 1 control = 4 total), expecting a medium effect size (f² = .15), power = .80, α = .05, indicates
+    a minimum of approximately 85 participants. The study targets 200 to allow for incomplete responses
+    and to support more stable, generalizable coefficient estimates.</p>
+    <div class="defend">
+      <span class="ex-label">Why not just use the rule-of-thumb "10–20 per predictor"</span>
+      The 10–20-per-predictor heuristic (≈40–80 here) is a fast sanity check, but a formal power analysis
+      accounts for the actual expected effect size rather than a generic rule, giving a more defensible
+      number to report and justify in a proposal.
+    </div>
+  </section>
+
+  <!-- 1.6 INSTRUMENT -->
+  <section class="block accent-gold" id="case1-instrument">
+    <span class="tag">1.6 — Instrument</span>
+    <h2>Building the Survey</h2>
+    <p>A single online questionnaire combines the trust scale, prior technology experience scale, and
+    engagement self-report items, linked via anonymized student ID to system login logs and institutional
+    GPA records. Piloted with 25 students first; one double-barreled item was identified and split; all
+    scales achieved acceptable Cronbach's alpha (≥ .70) in the pilot.</p>
+  </section>
+
+  <!-- 1.7 REGRESSION EXPLAINED -->
+  <section class="block accent-red" id="regression-explained">
+    <span class="tag">1.7 — Regression, Explained Component by Component</span>
+    <h2>What Multiple Regression Actually Does</h2>
+    <p class="lead">Before running anything, here is what every piece of a regression model means —
+    explained as if you're seeing this for the first time.</p>
+
+    <h3>The basic idea</h3>
+    <p>Regression draws the "best-fitting line" (or, with multiple predictors, the best-fitting flat
+    plane in multi-dimensional space) through your data, to predict an outcome from one or more
+    predictors. "Best-fitting" has a precise meaning: the line that minimizes the total squared distance
+    between the actual data points and the line's predictions (called <strong>ordinary least squares</strong>,
+    OLS).</p>
+
+    <h3>The equation</h3>
+    <div class="formula-box">
+      Engagement = <span class="fterm">b₀</span> + <span class="fterm">b₁</span>(Autonomy) +
+      <span class="fterm">b₂</span>(Trust) + <span class="fterm">b₃</span>(Prior Tech Experience) +
+      <span class="fterm">b₄</span>(GPA) + <span class="fterm">e</span>
+    </div>
+
+    <h3>Every component, defined</h3>
+    <div class="component-grid">
+      <div class="component-card"><h4>Dependent variable (DV)</h4><p>The outcome you're trying to explain — here, Engagement. It sits alone on the left side of the equation.</p></div>
+      <div class="component-card"><h4>Independent variables (IVs / predictors)</h4><p>The variables you believe explain or predict the DV — here, Autonomy, Trust, Prior Tech Experience, and GPA.</p></div>
+      <div class="component-card"><h4>Intercept (b₀)</h4><p>The predicted value of the DV when every predictor equals zero. Often not meaningful on its own (e.g., "zero trust" may not exist in the data), but mathematically necessary to anchor the line.</p></div>
+      <div class="component-card"><h4>Unstandardized coefficient (b)</h4><p>How much the DV is predicted to change for a 1-unit increase in that predictor, holding all other predictors constant. Expressed in the original units of each variable.</p></div>
+      <div class="component-card"><h4>Standardized coefficient (β, "beta")</h4><p>The same idea, but with all variables converted to a common standardized scale first — this lets you compare which predictor has the strongest relative effect, since b-values alone aren't comparable across variables measured on different scales.</p></div>
+      <div class="component-card"><h4>Error term (e / residual)</h4><p>The gap between what the model predicts and what was actually observed for each person — representing everything affecting engagement that the model doesn't capture.</p></div>
+      <div class="component-card"><h4>R² (R-squared)</h4><p>The proportion of variance in the DV explained by all predictors together, from 0 (explains nothing) to 1 (explains everything). E.g., R² = .35 means the model explains 35% of the variation in engagement.</p></div>
+      <div class="component-card"><h4>Adjusted R²</h4><p>R² corrected for the number of predictors in the model, since R² mechanically increases every time you add a predictor even if it's useless — adjusted R² penalizes unnecessary predictors, giving a fairer comparison across models.</p></div>
+      <div class="component-card"><h4>F-statistic (overall model test)</h4><p>Tests whether the model as a whole explains significantly more variance than just predicting the mean for everyone — answers "does this set of predictors matter at all?" before looking at individual predictors.</p></div>
+      <div class="component-card"><h4>t-statistic & p-value (per predictor)</h4><p>For each individual predictor, tests whether its coefficient is significantly different from zero — answers "does this specific predictor matter, holding the others constant?"</p></div>
+      <div class="component-card"><h4>Confidence interval (per coefficient)</h4><p>A range of plausible values for the true coefficient, given the sample data — a 95% CI not crossing zero corresponds to a significant predictor (p &lt; .05).</p></div>
+      <div class="component-card"><h4>Multicollinearity / VIF</h4><p>Checks whether predictors are too highly correlated with each other — if Trust and Prior Tech Experience overlap too much, the model struggles to isolate each one's unique contribution. VIF (Variance Inflation Factor) above ~5 signals a problem.</p></div>
+    </div>
+
+    <h3>Assumptions to check before trusting the results</h3>
+    <ul>
+      <li><strong>Linearity</strong> — the relationship between each predictor and the DV is reasonably
+      straight-line, checked via scatterplots or residual plots.</li>
+      <li><strong>Independence of errors</strong> — one person's residual shouldn't predict another's
+      (violated, e.g., if students are clustered in classrooms with shared teacher effects — multilevel
+      modeling would be more appropriate then).</li>
+      <li><strong>Homoscedasticity</strong> — the spread of residuals should be roughly constant across
+      all predicted values, not fanning out — checked via a residuals-vs-fitted plot.</li>
+      <li><strong>Normality of residuals</strong> — the errors should be approximately normally
+      distributed, checked via a Q-Q plot or Shapiro-Wilk test.</li>
+      <li><strong>No severe multicollinearity</strong> — checked via VIF, as above.</li>
+    </ul>
+    <div class="defend">
+      <span class="ex-label">Why check assumptions before interpreting anything</span>
+      Violating these assumptions doesn't just produce "slightly off" results — it can produce
+      coefficients and p-values that are actively misleading (a classic threat to statistical conclusion
+      validity). Checking assumptions first is not optional housekeeping; it's part of knowing whether the
+      numbers that follow mean what they appear to mean.
+    </div>
+  </section>
+
+  <!-- 1.8 RESULTS -->
+  <section class="block accent-red" id="case1-results">
+    <span class="tag">1.8 — Running & Interpreting the Regression</span>
+    <h2>Illustrative Results</h2>
+    <p>(Constructed for teaching purposes, following conventional reporting format.)</p>
+
+    <div class="table-wrap">
+      <table>
+        <tr><th>Predictor</th><th>b (unstandardized)</th><th>β (standardized)</th><th>t</th><th>p</th><th>VIF</th></tr>
+        <tr><td>AI agent autonomy level</td><td>0.41</td><td>.22</td><td>2.85</td><td>.005</td><td>1.3</td></tr>
+        <tr><td>Perceived trust</td><td>0.36</td><td>.31</td><td>3.92</td><td>&lt;.001</td><td>1.6</td></tr>
+        <tr><td>Prior technology experience</td><td>0.18</td><td>.14</td><td>1.79</td><td>.075</td><td>1.4</td></tr>
+        <tr><td>Prior GPA (control)</td><td>0.09</td><td>.08</td><td>1.10</td><td>.272</td><td>1.1</td></tr>
+      </table>
+    </div>
+    <p>Model summary: R² = .34, Adjusted R² = .32, F(4, 195) = 24.9, p &lt; .001.</p>
+
+    <h3>Reading this, line by line</h3>
+    <ol>
+      <li><strong>F-test first:</strong> F(4, 195) = 24.9, p &lt; .001 — the model as a whole explains
+      significantly more variance in engagement than chance alone. This justifies looking at individual
+      predictors.</li>
+      <li><strong>R² = .34:</strong> together, the four predictors explain 34% of the variation in
+      engagement — a meaningful, though not complete, share; 66% of the variation is explained by factors
+      outside this model.</li>
+      <li><strong>Autonomy (β = .22, p = .005):</strong> significant — supports H₁. Holding trust, prior
+      tech experience, and GPA constant, higher autonomy is associated with higher engagement.</li>
+      <li><strong>Trust (β = .31, p &lt; .001):</strong> significant and the strongest predictor in the
+      model (largest standardized β) — supports H₂.</li>
+      <li><strong>Prior technology experience (β = .14, p = .075):</strong> not significant at the
+      conventional .05 threshold — H₃ is not supported. This should be reported as "no significant
+      effect found," not "tech experience doesn't matter," since the study may simply lack power to detect
+      a smaller true effect.</li>
+      <li><strong>GPA control (p = .272):</strong> not significant — engagement is not strongly explained
+      by prior academic performance once the other variables are in the model, which strengthens
+      confidence that trust and autonomy are not just proxies for "being a stronger student."</li>
+      <li><strong>VIF values (all under 2):</strong> no multicollinearity concern — each predictor's
+      coefficient can be trusted as a reasonably independent estimate.</li>
+    </ol>
+  </section>
+
+  <!-- 1.9 CONNECT -->
+  <section class="block accent-teal" id="case1-connect">
+    <span class="tag">1.9 — Connecting Back to the RQ</span>
+    <h2>Answering the Original Question</h2>
+    <div class="callout">
+      <span class="ex-label">Plain-language answer</span>
+      "AI agent autonomy level and perceived trust each significantly and independently predict student
+      engagement with the AI tutor, together with prior technology experience explaining 34% of the
+      variation in engagement overall. Trust emerged as the strongest single predictor. Prior technology
+      experience showed a positive but non-significant trend, suggesting it may matter less than
+      hypothesized, or that this study lacked power to detect a smaller effect — a direction for follow-up
+      research with a larger sample."
+    </div>
+    <h3>Limitations to report alongside this answer</h3>
+    <ul>
+      <li>Cross-sectional design — trust and engagement were measured at the same time point, so the
+      direction of the trust–engagement relationship cannot be confirmed (does trust drive engagement, or
+      does engagement build trust over time?).</li>
+      <li>Single-institution sample limits how confidently these findings generalize elsewhere.</li>
+      <li>Self-report measures (trust, prior tech experience) may be subject to social desirability or
+      recall bias.</li>
+    </ul>
+  </section>
+
+  <div class="case-divider"><span>CASE 2 — PLS-SEM</span></div>
+
+  <!-- 2.1 PROBLEM -->
+  <section class="block accent-teal" id="case2-problem">
+    <span class="tag">2.1 — Problem Statement</span>
+    <h2>What Drives Acceptance of an Agentic AI Advising System?</h2>
+    <p>A university wants to roll out an agentic AI advising system more broadly but is unsure what
+    actually drives <em>acceptance</em> of such a system — a complex, multi-faceted concept that prior
+    research suggests is shaped by several interrelated psychological factors (not directly observable)
+    working through each other, not just by one simple cause.</p>
+    <div class="defend">
+      <span class="ex-label">Why this is a PLS-SEM problem, not a simple regression problem</span>
+      Unlike Case 1 (one outcome, a few directly measurable predictors), here we have several
+      <strong>abstract, unobservable constructs</strong> — perceived usefulness, perceived ease of use,
+      trust, and acceptance — each of which must itself be measured by multiple survey items, and which
+      are theorized to influence <em>each other in a chain</em> (not just all pointing independently at one
+      outcome). Regression cannot model multiple linked latent constructs and their measurement error
+      simultaneously — this is exactly what Structural Equation Modeling (SEM) is built for, and PLS-SEM
+      specifically suits this predictive, multi-construct, moderate-sample situation.
+    </div>
+  </section>
+
+  <!-- 2.2 RQ -->
+  <section class="block accent-teal" id="case2-rq">
+    <span class="tag">2.2 — Research Question & Hypotheses</span>
+    <h2>From Problem to Testable Model</h2>
+    <p><strong>RQ:</strong> How do perceived usefulness and perceived ease of use influence trust in an
+    agentic AI advising system, and how does trust in turn influence acceptance — and does student prior
+    technology experience strengthen or weaken these relationships?</p>
+
+    <div class="table-wrap">
+      <table>
+        <tr><th>Hypothesis</th><th>Statement</th></tr>
+        <tr><td>H1</td><td>Perceived usefulness positively influences trust in the AI advising system.</td></tr>
+        <tr><td>H2</td><td>Perceived ease of use positively influences trust in the AI advising system.</td></tr>
+        <tr><td>H3</td><td>Trust positively influences acceptance of the AI advising system.</td></tr>
+        <tr><td>H4</td><td>Prior technology experience moderates the trust → acceptance relationship (stronger for students with more experience).</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2.3 MODEL -->
+  <section class="block accent-plum" id="case2-model">
+    <span class="tag">2.3 — Conceptual Model</span>
+    <h2>Drawing the Path Model</h2>
+    <p>Before touching any software, the conceptual model is drawn out — this diagram <em>is</em> the
+    hypotheses, visualized.</p>
+
+    <div class="pls-diagram">
+      <div class="pls-row">
+        <div class="pls-construct exo">Perceived<br>Usefulness<br><span class="pls-label">(4 items)</span></div>
+        <div class="pls-construct exo">Perceived<br>Ease of Use<br><span class="pls-label">(4 items)</span></div>
+      </div>
+      <div class="pls-arrow-down">↘ H1, H2 ↙</div>
+      <div class="pls-row">
+        <div class="pls-construct med">Trust<br><span class="pls-label">(5 items)</span></div>
+      </div>
+      <div class="pls-arrow-down">↓ H3 (moderated by H4: Prior Tech Experience)</div>
+      <div class="pls-row">
+        <div class="pls-construct endo">Acceptance<br><span class="pls-label">(4 items)</span></div>
+      </div>
+    </div>
+
+    <div class="defend">
+      <span class="ex-label">Why draw it before analyzing anything</span>
+      The diagram makes explicit which constructs are <strong>exogenous</strong> (predictors only —
+      Usefulness, Ease of Use), which are <strong>endogenous</strong> (predicted by something else —
+      Trust, Acceptance), and which paths are being tested. This becomes the literal blueprint entered
+      into PLS-SEM software (e.g., SmartPLS) — there is no ambiguity left about what's being tested.
+    </div>
+  </section>
+
+  <!-- 2.4 DESIGN -->
+  <section class="block accent-blue" id="case2-design">
+    <span class="tag">2.4 — Design & Philosophy</span>
+    <h2>Choosing the Design</h2>
+    <p><strong>Design:</strong> Cross-sectional, correlational/predictive design with a moderation
+    component, analyzed via PLS-SEM. <strong>Philosophy:</strong> Positivism with an exploratory/predictive
+    orientation.</p>
+    <div class="whywhy">
+      <div class="why-card why">
+        <h4>Why PLS-SEM over a series of separate regressions</h4>
+        <p>Running separate regressions for "usefulness/ease of use → trust" and then "trust → acceptance"
+        would ignore measurement error in each construct and couldn't properly test the whole chain (and
+        the moderation) as one coherent model. PLS-SEM estimates the entire path model at once, explicitly
+        modeling each latent construct's relationship to its survey items <em>and</em> the structural paths
+        between constructs, while accommodating a moderate sample size and non-normal data.</p>
+      </div>
+      <div class="why-card whynot">
+        <h4>Why not covariance-based SEM (CB-SEM) instead</h4>
+        <p>CB-SEM is the more "classic" SEM approach but generally needs larger samples, approximately
+        normal data, and is best suited to confirmatory testing of an already well-established model with
+        global fit indices (CFI, RMSEA). This study's model is still being refined and the goal is
+        prediction/explanation of acceptance — PLS-SEM's prediction-oriented, more sample-flexible approach
+        fits better here.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2.5 SAMPLING -->
+  <section class="block accent-rose" id="case2-sample">
+    <span class="tag">2.5 — Sampling & Sample Size</span>
+    <h2>Who's in the Study, and How Many</h2>
+    <p><strong>Sampling technique:</strong> Convenience sampling of students who have had at least one
+    session with the AI advising system, recruited via email invitation.</p>
+    <div class="defend">
+      <span class="ex-label">Why convenience sampling is defensible here</span>
+      The population of interest (students who've actually used the system) isn't a pre-existing list
+      researchers can randomly sample from in advance — usage itself defines eligibility. Convenience
+      sampling from this self-selected group is standard practice for this kind of technology-acceptance
+      study, with the limitation explicitly noted later.
+    </div>
+    <p><strong>Sample size:</strong> The structural model has at most 3 paths pointing at one construct
+    (Acceptance is predicted by Trust and the Trust × Prior-Tech-Experience interaction — 2 paths; Trust
+    is predicted by Usefulness and Ease of Use — 2 paths). The "10 times rule" suggests a floor of
+    roughly 20–30. A more rigorous power-based estimate (inverse square root method), assuming the
+    smallest expected path coefficient is around .20 and targeting 80% power at α = .05, suggests a
+    target closer to 150–160 for stable, generalizable path estimates.</p>
+    <div class="defend">
+      <span class="ex-label">Why not stop at the "10 times rule" minimum</span>
+      The 10 times rule is a widely cited historical heuristic, but it can substantially underestimate the
+      sample needed to detect realistic (small-to-medium) effect sizes with adequate power — current
+      PLS-SEM guidance recommends power-based methods as the more defensible standard to report.
+    </div>
+  </section>
+
+  <!-- 2.6 INSTRUMENT -->
+  <section class="block accent-gold" id="case2-instrument">
+    <span class="tag">2.6 — Instrument</span>
+    <h2>Building the Survey</h2>
+    <p>Each of the four constructs is measured with multiple reflective items (4–5 per construct) adapted
+    from validated Technology Acceptance Model (TAM) and trust-in-automation scales, using 5-point
+    Likert agreement scales. Items are randomized within each construct block to reduce response-pattern
+    bias; the questionnaire is piloted with 20 students before full deployment.</p>
+    <div class="defend">
+      <span class="ex-label">Why "reflective" items specifically</span>
+      A reflective indicator is assumed to be <em>caused by</em> the underlying construct (e.g., high
+      trust causes someone to agree with all five trust items, so the items should correlate highly with
+      each other). This is the standard assumption for attitudinal constructs like trust and acceptance,
+      and it's what allows checking internal consistency (Cronbach's alpha) and convergent validity (AVE)
+      meaningfully — a different logic applies to "formative" indicators, which are not used in this
+      model.
+    </div>
+  </section>
+
+  <!-- 2.7 PLS-SEM EXPLAINED -->
+  <section class="block accent-red" id="plssem-explained">
+    <span class="tag">2.7 — PLS-SEM, Explained Component by Component</span>
+    <h2>What PLS-SEM Actually Does</h2>
+    <p class="lead">Again, assume zero prior knowledge — here is what every term means before we look at
+    results.</p>
+
+    <h3>The basic idea</h3>
+    <p>PLS-SEM (Partial Least Squares Structural Equation Modeling) estimates a model with two linked
+    parts at once: an <strong>outer (measurement) model</strong>, which links each latent construct to its
+    observed survey items, and an <strong>inner (structural) model</strong>, which links the latent
+    constructs to each other via the hypothesized paths. It does this using a series of linked
+    least-squares regressions, with the goal of <strong>maximizing the explained variance (R²)</strong> of
+    the endogenous (outcome) constructs — which is why it's described as a prediction-oriented technique.</p>
+
+    <h3>Outer model (measurement model) components</h3>
+    <div class="component-grid">
+      <div class="component-card"><h4>Latent construct</h4><p>An abstract, unobservable concept (Trust, Acceptance) represented in the model as a circle/oval — it cannot be measured directly, only inferred from its indicators.</p></div>
+      <div class="component-card"><h4>Indicator (manifest variable)</h4><p>An observed survey item (a single question) used to measure a latent construct — shown as a rectangle connected to its construct.</p></div>
+      <div class="component-card"><h4>Outer loading</h4><p>The strength of the relationship between an indicator and its construct (like a correlation, 0 to 1). Loadings ≥ .70 are generally considered acceptable — meaning the item shares at least 50% of its variance with the construct.</p></div>
+      <div class="component-card"><h4>Internal consistency reliability</h4><p>Whether a construct's items hang together — assessed via Cronbach's alpha and composite reliability (ρc), both ideally ≥ .70.</p></div>
+      <div class="component-card"><h4>Convergent validity / AVE</h4><p>Average Variance Extracted — the average amount of variance a construct explains in its own indicators. AVE ≥ .50 means the construct explains more variance in its items than measurement error does.</p></div>
+      <div class="component-card"><h4>Discriminant validity / HTMT</h4><p>Whether a construct is empirically distinct from the others in the model — checked via the Heterotrait-Monotrait ratio (HTMT), which should fall below roughly .85–.90; if Trust and Acceptance show HTMT too close to 1, they may not be measuring genuinely separate concepts.</p></div>
+    </div>
+
+    <h3>Inner model (structural model) components</h3>
+    <div class="component-grid">
+      <div class="component-card"><h4>Exogenous construct</h4><p>A construct that only predicts others in the model and is not itself predicted by anything — here, Perceived Usefulness and Perceived Ease of Use.</p></div>
+      <div class="component-card"><h4>Endogenous construct</h4><p>A construct predicted by at least one other construct in the model — here, Trust and Acceptance.</p></div>
+      <div class="component-card"><h4>Path coefficient</h4><p>Standardized, ranging roughly -1 to +1, representing the strength and direction of the relationship between two constructs — directly analogous to a standardized regression β, but between latent constructs rather than observed variables.</p></div>
+      <div class="component-card"><h4>R² (endogenous constructs)</h4><p>Same meaning as in regression — proportion of variance in an endogenous construct (e.g., Acceptance) explained by everything pointing at it in the model.</p></div>
+      <div class="component-card"><h4>f² (effect size)</h4><p>How much a specific predictor construct contributes to a target construct's R² — conventionally .02 (small), .15 (medium), .35 (large).</p></div>
+      <div class="component-card"><h4>Q² (predictive relevance)</h4><p>Obtained via a blindfolding procedure; a Q² value above zero for an endogenous construct indicates the model has predictive relevance for it — essentially, whether the model can predict held-out data reasonably well, not just fit the data it was built on.</p></div>
+      <div class="component-card"><h4>Bootstrapping</h4><p>Since PLS-SEM doesn't assume normally distributed data, it can't use the same significance tests as regression. Instead, it repeatedly resamples the dataset (commonly 5,000–10,000 times, with replacement) to build an empirical distribution of each path coefficient, from which t-values, p-values, and confidence intervals are derived.</p></div>
+      <div class="component-card"><h4>Moderation (interaction effect)</h4><p>Tested by creating an interaction term between the moderator (Prior Tech Experience) and the predictor (Trust), then adding it as an additional path to the target construct (Acceptance) — a significant interaction path means the moderator changes the strength of the original relationship.</p></div>
+    </div>
+
+    <h3>The two-step assessment process</h3>
+    <div class="roadmap">
+      <div class="roadmap-step"><div class="rs-num" style="background:var(--teal);">1</div><div class="rs-content"><h4>Assess the outer (measurement) model first</h4><p>Check loadings, reliability, AVE, and HTMT for every construct. If a construct fails these checks, fix the measurement model (e.g., drop a weak item) before ever looking at the structural paths — a flawed measurement model makes any structural result meaningless.</p></div></div>
+      <div class="roadmap-step"><div class="rs-num" style="background:var(--blue);">2</div><div class="rs-content"><h4>Assess the inner (structural) model second</h4><p>Only once measurement quality is confirmed, examine path coefficients, their bootstrapped significance, R², f², and Q² to test the actual hypotheses.</p></div></div>
+    </div>
+    <div class="defend">
+      <span class="ex-label">Why this strict order matters</span>
+      Testing structural paths before confirming the measurement model is sound is like trusting a
+      conclusion from a broken instrument — if "Trust" items don't actually hang together or overlap too
+      much with "Acceptance" items, any path coefficient involving Trust is uninterpretable, no matter how
+      significant it looks.
+    </div>
+  </section>
+
+  <!-- ============ 2.7b PLS-SEM MATH ============ -->
+  <section class="block accent-plum" id="plssem-math">
+    <span class="tag">2.7b — The Math Behind PLS-SEM</span>
+    <h2>How PLS-SEM Actually Calculates Anything, in Simple Steps</h2>
+    <p class="lead">PLS-SEM's full algorithm involves iterative matrix algebra best left to software —
+    but the logic it follows can be unpacked into a sequence of steps that are each just regression,
+    applied repeatedly and cleverly.</p>
+
+    <h3>The core trick: turning unmeasurable constructs into usable numbers</h3>
+    <p>We can't directly measure "Trust" — we only have 5 survey item scores per student. PLS-SEM's
+    first move is to create a <strong>construct score</strong> for Trust for each student: a weighted sum
+    of that student's 5 item responses.</p>
+    <div class="formula-box">
+      Trust score (for one student) = <span class="fterm">w₁</span>(item 1) + <span class="fterm">w₂</span>(item 2)
+      + <span class="fterm">w₃</span>(item 3) + <span class="fterm">w₄</span>(item 4) +
+      <span class="fterm">w₅</span>(item 5)
+    </div>
+    <p>The w's are <strong>outer weights</strong> — and finding the "right" weights for every construct,
+    simultaneously, for the whole model, is what the PLS-SEM algorithm iterates to solve.</p>
+
+    <h3>Step-by-step logic of the algorithm</h3>
+    <div class="roadmap">
+      <div class="roadmap-step"><div class="rs-num" style="background:var(--plum);">1</div><div class="rs-content"><h4>Start with rough initial weights</h4><p>Every indicator (survey item) is initially given an equal or arbitrary starting weight within its construct.</p></div></div>
+      <div class="roadmap-step"><div class="rs-num" style="background:var(--plum);">2</div><div class="rs-content"><h4>Compute construct scores</h4><p>Using the current weights, calculate each student's score on every construct (Usefulness, Ease of Use, Trust, Acceptance) as a weighted sum of their relevant item responses — exactly like the formula above, for all four constructs.</p></div></div>
+      <div class="roadmap-step"><div class="rs-num" style="background:var(--plum);">3</div><div class="rs-content"><h4>Run the inner (structural) regressions</h4><p>Using these construct scores as if they were ordinary variables, run a simple/multiple regression for each structural path in the model — e.g., regress Trust scores on Usefulness and Ease of Use scores, exactly the same OLS math from Section 0.2.</p></div></div>
+      <div class="roadmap-step"><div class="rs-num" style="background:var(--plum);">4</div><div class="rs-content"><h4>Update the outer weights</h4><p>Using the structural regression results, each indicator's weight is recalculated based on its relationship to the construct scores from the connected constructs — items that align better with the model's overall pattern get adjusted weights.</p></div></div>
+      <div class="roadmap-step"><div class="rs-num" style="background:var(--plum);">5</div><div class="rs-content"><h4>Repeat until the weights stop changing</h4><p>Steps 2–4 repeat (typically a handful of iterations) until the outer weights converge — meaning another round of updating barely changes them. At convergence, the final construct scores and path coefficients are reported as the result.</p></div></div>
+    </div>
+
+    <div class="defend">
+      <span class="ex-label">Why "partial" least squares</span>
+      Unlike CB-SEM, which tries to reproduce the entire covariance matrix among all variables in one
+      global estimation, PLS-SEM solves the model in these separate, connected OLS regression steps
+      ("partial" blocks at a time) and stitches them together iteratively — which is exactly what makes it
+      more tolerant of smaller samples and non-normal data, since each individual step is just an
+      ordinary regression, not a single, more demanding simultaneous equation system.
+    </div>
+
+    <h3>Why bootstrapping is needed for significance testing</h3>
+    <p>A standard regression t-test (Section 0.1) assumes the residuals are normally distributed in the
+    population — a reasonable default for many directly-measured variables. PLS-SEM's construct scores
+    are built from Likert-scale survey items combined in potentially complex ways, and the technique is
+    explicitly designed to avoid relying on a normality assumption. So instead of a formula-based t-test,
+    PLS-SEM uses bootstrapping:</p>
+    <div class="worked-calc">
+<span class="wc-step">Simplified bootstrapping logic (illustrative, not the real 10,000-resample process)</span>
+1. Take the original sample of, say, 200 students.
+2. Randomly draw 200 students FROM that same sample, WITH replacement
+   (so some students get picked more than once, others not at all) — this is one "bootstrap subsample."
+3. Re-run the entire PLS-SEM algorithm on this subsample, get one path coefficient
+   for Trust → Acceptance, e.g. 0.51.
+4. Repeat steps 2–3 thousands of times (commonly 5,000–10,000), each time getting
+   a slightly different path coefficient: 0.44, 0.52, 0.39, 0.55, 0.48 ...
+5. This produces a whole DISTRIBUTION of plausible path coefficients.
+6. The standard deviation of that distribution becomes the coefficient's
+   standard error — from which a t-value, p-value, and 95% confidence interval
+   are calculated, the same way they would be from a normal-theory formula.
+    </div>
+    <div class="defend">
+      <span class="ex-label">Why this works without assuming normality</span>
+      Instead of assuming what the sampling distribution of the coefficient <em>should</em> look like
+      (the normal-theory shortcut), bootstrapping empirically builds that distribution directly from the
+      data itself, by simulating "what if we'd drawn a slightly different sample" thousands of times — no
+      assumption about the shape of that distribution is required going in.
+    </div>
+  </section>
+
+  <!-- 2.8 MEASUREMENT MODEL RESULTS -->
+  <section class="block accent-red" id="case2-measurement">
+    <span class="tag">2.8 — Step 1: Measurement Model Results</span>
+    <h2>Illustrative Outer Model Results</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Construct</th><th>Items</th><th>Loading range</th><th>Cronbach's α</th><th>Composite reliability</th><th>AVE</th></tr>
+        <tr><td>Perceived Usefulness</td><td>4</td><td>.78–.88</td><td>.85</td><td>.90</td><td>.69</td></tr>
+        <tr><td>Perceived Ease of Use</td><td>4</td><td>.74–.86</td><td>.82</td><td>.88</td><td>.65</td></tr>
+        <tr><td>Trust</td><td>5 (1 dropped)</td><td>.71–.89</td><td>.87</td><td>.91</td><td>.66</td></tr>
+        <tr><td>Acceptance</td><td>4</td><td>.80–.91</td><td>.88</td><td>.92</td><td>.73</td></tr>
+      </table>
+    </div>
+    <h3>Reading this</h3>
+    <ul>
+      <li>All loadings exceed .70 except one Trust item (.58 in the original draft), which was dropped —
+      removing it raised that construct's AVE from .47 to .66, fixing a convergent validity problem.</li>
+      <li>All Cronbach's alpha and composite reliability values exceed .70 — internal consistency
+      reliability is adequate for every construct.</li>
+      <li>All AVE values exceed .50 — convergent validity is established for every construct.</li>
+      <li>HTMT values among all four construct pairs ranged from .31 to .79, all below the .85 threshold
+      — discriminant validity is established; the four constructs are empirically distinct from each
+      other, including the conceptually similar Trust and Acceptance.</li>
+    </ul>
+    <div class="callout">
+      <span class="ex-label">Decision point</span>
+      Because the measurement model passes all checks (after dropping the one weak Trust item), the
+      analysis proceeds to the structural model. Had AVE or HTMT failed, the next step would have been
+      revisiting item wording or construct definitions — not interpreting structural paths.
+    </div>
+  </section>
+
+  <!-- 2.9 STRUCTURAL MODEL RESULTS -->
+  <section class="block accent-red" id="case2-structural">
+    <span class="tag">2.9 — Step 2: Structural Model Results</span>
+    <h2>Illustrative Inner Model Results</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Path</th><th>Path coefficient (β)</th><th>t-value (bootstrapped, 10,000 resamples)</th><th>p</th><th>f²</th><th>Hypothesis</th></tr>
+        <tr><td>Usefulness → Trust</td><td>.34</td><td>4.21</td><td>&lt;.001</td><td>.18 (medium)</td><td>H1 supported</td></tr>
+        <tr><td>Ease of Use → Trust</td><td>.27</td><td>3.05</td><td>.002</td><td>.11 (small–medium)</td><td>H2 supported</td></tr>
+        <tr><td>Trust → Acceptance</td><td>.48</td><td>6.10</td><td>&lt;.001</td><td>.31 (medium–large)</td><td>H3 supported</td></tr>
+        <tr><td>Trust × Prior Tech Experience → Acceptance</td><td>.16</td><td>2.18</td><td>.029</td><td>.04 (small)</td><td>H4 supported</td></tr>
+      </table>
+    </div>
+    <p>R² for Trust = .41 (medium-large); R² for Acceptance = .53 (large). Q² for Trust = .26; Q² for
+    Acceptance = .35 (both above zero, indicating predictive relevance).</p>
+
+    <h3>Reading this, line by line</h3>
+    <ol>
+      <li><strong>Usefulness → Trust (β = .34, p &lt; .001):</strong> significant — supports H1. Students
+      who see the AI advisor as useful tend to trust it more.</li>
+      <li><strong>Ease of Use → Trust (β = .27, p = .002):</strong> significant but somewhat weaker than
+      Usefulness — supports H2; both perceptions matter, but perceived usefulness matters slightly more
+      for building trust.</li>
+      <li><strong>Trust → Acceptance (β = .48, p &lt; .001):</strong> the strongest path in the model —
+      supports H3. Trust is the dominant driver of acceptance in this sample.</li>
+      <li><strong>Moderation (β = .16, p = .029):</strong> significant — supports H4. The positive effect
+      of trust on acceptance is stronger for students with more prior technology experience, meaning
+      less tech-experienced students don't convert trust into acceptance as readily — perhaps needing
+      additional onboarding support regardless of how much they trust the system.</li>
+      <li><strong>R² = .53 for Acceptance:</strong> the full model explains 53% of the variance in
+      acceptance — a substantial share for a behavioral-intention-type outcome in this field.</li>
+      <li><strong>Q² above zero for both endogenous constructs:</strong> the model has genuine predictive
+      relevance, not just descriptive fit to this one sample.</li>
+    </ol>
+  </section>
+
+  <!-- 2.10 CONNECT -->
+  <section class="block accent-teal" id="case2-connect">
+    <span class="tag">2.10 — Connecting Back to the RQ</span>
+    <h2>Answering the Original Question</h2>
+    <div class="callout">
+      <span class="ex-label">Plain-language answer</span>
+      "Both perceived usefulness and perceived ease of use significantly build trust in the AI advising
+      system, with usefulness mattering somewhat more. Trust, in turn, is the strongest single driver of
+      acceptance — and this trust-to-acceptance pathway is significantly stronger for students with more
+      prior technology experience. This directly answers the RQ: acceptance isn't driven by trust alone,
+      uniformly across all students — students with less technology experience need more than trust
+      to accept the system, pointing to a likely role for structured onboarding alongside efforts to build
+      trust."
+    </div>
+    <h3>Limitations to report alongside this answer</h3>
+    <ul>
+      <li>Cross-sectional design — the model assumes a directional flow (usefulness/ease of use → trust →
+      acceptance) consistent with established technology-acceptance theory, but cannot definitively rule
+      out reverse or reciprocal relationships without longitudinal data.</li>
+      <li>Convenience sampling of students who already opted to try the system may overrepresent students
+      predisposed to accept new technology, limiting generalizability to reluctant non-users.</li>
+      <li>PLS-SEM is prediction-oriented and does not provide the same global model-fit indices as
+      CB-SEM — model adequacy here rests on the measurement-model and predictive-relevance checks (Q²)
+      rather than a single fit statistic.</li>
+    </ul>
+  </section>
+
+  <!-- COMPARISON -->
+  <section class="block accent-plum" id="comparison">
+    <span class="tag">Wrap-Up</span>
+    <h2>Regression vs. PLS-SEM, Side by Side</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th></th><th>Case 1 — Multiple Regression</th><th>Case 2 — PLS-SEM</th></tr>
+        <tr><td>Number of outcomes modeled</td><td>One (Engagement)</td><td>Two, linked in a chain (Trust, then Acceptance)</td></tr>
+        <tr><td>Are predictors directly observed or latent?</td><td>Directly observed/measured (one value per variable)</td><td>Latent — each construct inferred from multiple indicator items</td></tr>
+        <tr><td>Measurement error modeled?</td><td>No — assumes variables are measured without error</td><td>Yes — explicitly part of the measurement (outer) model</td></tr>
+        <tr><td>Significance testing</td><td>Parametric (t-tests on coefficients, assumes normality)</td><td>Non-parametric, via bootstrapping (no normality assumption)</td></tr>
+        <tr><td>Best suited for</td><td>Testing a few directly measurable predictors against one outcome</td><td>Testing a multi-construct theoretical model with chains of latent variables, prediction-focused</td></tr>
+        <tr><td>Minimum sample logic</td><td>Power analysis based on predictors and expected effect size</td><td>Power analysis based on largest number of paths into one construct (10-times rule as a floor, power-based methods preferred)</td></tr>
+      </table>
+    </div>
+    <div class="defend">
+      <span class="ex-label">The underlying unity</span>
+      Both techniques are, at heart, doing the same basic thing — finding the best-fitting linear
+      relationships that minimize prediction error and testing whether those relationships are
+      statistically distinguishable from zero. PLS-SEM can be thought of as regression's more
+  sophisticated relative: it runs a connected series of these least-squares estimations across a whole
+      network of latent constructs at once, instead of one observed outcome at a time.
+    </div>
+  </section>
+
+  <footer class="refs" id="references">
+    <h3>References</h3>
+    <p>Creswell, J. W., & Creswell, J. D. (2023). <em>Research design: Qualitative, quantitative, and
+    mixed methods approaches</em> (6th ed.). SAGE Publications.</p>
+    <p>Leedy, P. D., & Ormrod, J. E. <em>Practical research: Planning and design</em> (latest ed.).
+    Pearson.</p>
+    <p>Hair, J. F., Hult, G. T. M., Ringle, C. M., & Sarstedt, M. (2022). <em>A primer on partial least
+    squares structural equation modeling (PLS-SEM)</em> (3rd ed.). SAGE Publications. — Source for the
+    PLS-SEM component definitions, two-step assessment process, bootstrapping procedure, and effect-size
+    benchmarks (f², AVE, HTMT) used throughout Case 2.</p>
+    <p>Hair, J. F., Black, W. C., Babin, B. J., & Anderson, R. E. (2010). <em>Multivariate data analysis</em>
+    (7th ed.). Pearson. — Source for regression diagnostics, multicollinearity (VIF), and assumption
+    checks used in Case 1.</p>
+    <p>Cohen, J. (1988). <em>Statistical power analysis for the behavioral sciences</em> (2nd ed.).
+    Lawrence Erlbaum Associates. — Source for effect size conventions referenced in both cases.</p>
+    <p>Henseler, J., Ringle, C. M., & Sarstedt, M. (2015). A new criterion for assessing discriminant
+    validity in variance-based structural equation modeling. <em>Journal of the Academy of Marketing
+    Science</em>, 43(1), 115–135. — Source for the HTMT criterion used in Case 2.</p>
+    <p>Note: This module paraphrases and synthesizes established methodological guidance for teaching
+    purposes. Both cases, including all reported coefficients, p-values, and model statistics, are
+    illustrative constructions built to demonstrate interpretation — not findings from a real dataset.</p>
+  </footer>
+
+</main>
+
+</body>
+</html>
